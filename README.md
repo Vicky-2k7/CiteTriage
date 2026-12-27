@@ -1,6 +1,6 @@
 # CiteTriage
 
-Review excerpts by reference ID. A local nearest-neighbour classifier prioritizes dependence over discussion. Look up DOI metadata through Crossref, then check the update direction and the original passage yourself. A missing link cannot prove a paper is valid. No autonomous editing.
+Review excerpts by reference ID. A local nearest-neighbour classifier prioritizes dependence over discussion. Look up DOI metadata through Crossref, then check the update direction and the original passage yourself. A missing link cannot prove a paper is valid. The draft audit pipeline extracts up to five inline DOI strings, looks up metadata, prioritizes updates and attaches exact paragraphs. No autonomous editing.
 
 [Open the demo](https://citetriage-vicky2k7.vercel.app)
 

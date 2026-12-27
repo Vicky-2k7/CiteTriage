@@ -18,7 +18,7 @@ with sync_playwright() as pw:
    a.fill('');assert ('Missing input' if n!='LifeBridge' else 'Ask HR') in out.inner_text()
    p.locator('button').first.click();assert initial in out.inner_text()
    if n!='LifeBridge':
-    b=p.locator('textarea')
+    b=p.locator('textarea').first
     p.locator('#openFile').set_input_files({'name':'cases.csv','mimeType':'text/csv','buffer':b.input_value().encode()})
     with p.expect_download() as download:p.locator('#export').click()
     assert initial in download.value.path().read_text()

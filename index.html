@@ -33,6 +33,40 @@ button('Search public records',async()=>{
 })
 query.oninput=()=>{link.hidden=true;answer.textContent=''}
 
+heading('Audit citations in a draft')
+note('Paste paragraphs containing DOI strings. Only the extracted identifiers go to Crossref. The assistant checks up to five DOIs, groups exact passages, ranks their wording and flags notices or missing metadata for human review.')
+let draft=add(make('textarea','We used the reported effect size (10.1038/nature12373).'));draft.setAttribute('aria-label','Draft passages with DOIs')
+let report=add(make('div','')),version=0
+draft.oninput=()=>{version++;report.replaceChildren()}
+button('Audit draft',async()=>{
+ const current=++version,pars=draft.value.split(/\n+/).filter(x=>x.trim())
+ if(draft.value.length>30000){report.textContent='Use up to 30,000 characters.';return}
+ const groups=new Map()
+ pars.forEach((line,i)=>{for(let doi of new Set(line.match(/10\.\d{4,9}\/[-._;()/:A-Z0-9]+/ig)||[])){
+ doi=doi.replace(/[.,;]+$/,'').toLowerCase()
+ if(doi.endsWith(')')&&!doi.includes('('))doi=doi.slice(0,-1)
+ if(!groups.has(doi))groups.set(doi,[])
+ groups.get(doi).push([doi,'paragraph '+(i+1),line])
+ }})
+ if(!groups.size||groups.size>5){report.textContent='Include one to five distinct DOIs.';return}
+ report.textContent='Checking '+groups.size+' identifiers…'
+ let results=[]
+ for(const [doi,lines] of groups){
+ if(version!==current)return
+ let meta
+ try{meta=await api('/api/lookup?q='+encodeURIComponent(doi))}catch{}
+ const summary=meta?.text||'Metadata unavailable. Verify the source manually.'
+ const priority=!meta?1:summary.includes('No linked updates returned')?2:0
+ results.push({priority,summary,doi,lines})
+ }
+ if(current!==version)return
+ report.replaceChildren()
+ for(let item of results.sort((a,b)=>a.priority-b.priority)){
+ let panel=make('details','');panel.open=true
+ panel.append(make('summary',['Check update direction','Missing metadata','No linked updates returned'][item.priority]+' • '+item.doi),make('p',item.summary),make('p',solve(item.doi,item.lines)))
+ let go=make('a','Check original');go.href='https://doi.org/'+item.doi;go.target='_blank';go.rel='noopener noreferrer';panel.append(go);report.append(panel)
+ }
+})
 heading('Saved reviews')
 note('Save on this browser only. Anyone using this browser profile can open saved inputs. Avoid sensitive data on shared devices.')
 let db
